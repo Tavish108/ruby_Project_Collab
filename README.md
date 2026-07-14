@@ -1,192 +1,682 @@
-# ruby_Project_Collab
 
+---
 
-Project Idea 1 (⭐⭐⭐⭐⭐ Recommended)
-College Management System
+# College Management System v1.0
 
-Imagine you're building software for a college.
+## Goal
 
-                    Main Program
-                          |
-        ------------------------------------
-        |                |                 |
-   Student Team      Course Team      Report Team
+Build a command-line application for managing a college.
 
-Now no one can finish without the others.
+The application should allow an admin to:
 
-Member 1 (You)
-Student Module
+* Manage Students
+* Manage Courses
+* Assign students to courses
+* Generate reports
 
-Repository
+---
 
+# Folder Structure
+
+```text
 college-management/
+│
+├── main.rb                # Entry point
+│
+├── student.rb             # Student class
+├── course.rb              # Course class
+├── report.rb              # Report class
+│
+├── validation.rb          # Validation module
+├── data_store.rb          # Shared arrays (temporary database)
+│
+├── README.md
+│
+└── test_data.rb           # Optional dummy data
+```
 
-You create
+---
 
+# Architecture
+
+```text
+                     main.rb
+                        |
+     -------------------------------------
+     |                 |                |
+ Student Module    Course Module    Report Module
+     |                 |                |
+     ---------> Shared Data <------------
+```
+
+Nobody directly manipulates another person's variables.
+
+Everything goes through objects.
+
+---
+
+# Step 1 — Student Module (Developer 1)
+
+## File
+
+```text
 student.rb
+```
 
 Class
 
+```ruby
 class Student
+```
 
-Responsibilities
+### Attributes
 
-Add Student
-Delete Student
-Search Student
-Attendance
-Marks
-Grade
-Scholarship
-
-Uses
-
-Classes
-Objects
-Arrays
-Loops
-Case
-Hashes
-
-Output
-
-student = Student.new(...)
-
-Other teammates use YOUR Student objects.
-
-Member 2
-Course Module
-
-Creates
-
-course.rb
-
-Class
-
-class Course
-
-Responsibilities
-
-Add Course
-Course Code
-Credits
-Faculty
-Assign Students
+```text
+roll_no
+name
+age
+department
+marks
+attendance
+scholarship
+grade
+```
 
 Example
 
-Ruby
+```ruby
+Student.new(
+  101,
+  "Rahul",
+  20,
+  "CSE",
+  89,
+  92
+)
+```
 
-↓
+---
 
-Students
+## Responsibilities
 
-↓
+Developer 1 writes methods like
 
-Rahul
+```text
+add_student
 
-Aryan
+delete_student
 
-Tavish
+find_student
 
-This person NEEDS your Student class.
+update_marks
 
-Without Student class
+update_attendance
 
-Course module cannot work.
+calculate_grade
 
-Member 3
-Report Module
+calculate_scholarship
+
+display_student
+```
+
+---
+
+## Public API
+
+This is the important part.
+
+Your teammates are ONLY allowed to use these methods.
+
+Example
+
+```ruby
+student.grade
+
+student.name
+
+student.roll_no
+```
+
+NOT
+
+```ruby
+student.@marks
+```
+
+---
+
+# Step 2 — Course Module (Developer 2)
 
 Creates
 
+```text
+course.rb
+```
+
+---
+
+Class
+
+```ruby
+class Course
+```
+
+Attributes
+
+```text
+course_code
+
+course_name
+
+credits
+
+faculty
+
+students
+```
+
+Notice
+
+```text
+students
+```
+
+is NOT strings.
+
+It stores
+
+```text
+Student objects
+```
+
+Example
+
+```text
+Course
+
+Ruby Programming
+
+↓
+
+students
+
+↓
+
+Student Object
+
+↓
+
+Student Object
+
+↓
+
+Student Object
+```
+
+---
+
+Methods
+
+```text
+add_student()
+
+remove_student()
+
+list_students()
+
+display_course()
+
+find_student()
+
+total_students()
+```
+
+---
+
+### Data Flow
+
+Developer 2 must import
+
+```ruby
+require_relative 'student'
+```
+
+Otherwise
+
+```ruby
+Course.new
+```
+
+cannot store Student objects.
+
+---
+
+# Step 3 — Report Module (Developer 3)
+
+Creates
+
+```text
 report.rb
+```
 
-Responsibilities
+Class
 
-Generate
+```ruby
+class Report
+```
 
-Topper
+This class NEVER creates students.
 
-Fail Students
+It ONLY reads.
 
-Average Marks
+Methods
 
-Course Wise Students
+```text
+topper()
 
-Attendance Report
+average_marks()
 
-Scholarship Report
+attendance_report()
 
-He depends on BOTH
+scholarship_students()
 
+course_report()
+
+failed_students()
+
+department_report()
+```
+
+---
+
+Suppose
+
+Developer 3 wants topper.
+
+He asks
+
+```text
+Student List
+
+↓
+
+Student Object
+
+↓
+
+Marks
+
+↓
+
+Highest
+```
+
+---
+
+# Shared Data
+
+Someone has to store everything.
+
+Create
+
+```text
+data_store.rb
+```
+
+Inside
+
+```ruby
+module DataStore
+
+  STUDENTS = []
+
+  COURSES = []
+
+end
+```
+
+Think of this as a fake database.
+
+Everyone uses it.
+
+Student Module
+
+↓
+
+```ruby
+DataStore::STUDENTS
+```
+
+Course Module
+
+↓
+
+```ruby
+DataStore::COURSES
+```
+
+Report Module
+
+↓
+
+Reads both.
+
+---
+
+# Validation Module
+
+```ruby
+module Validation
+```
+
+Methods
+
+```text
+valid_marks?
+
+valid_attendance?
+
+valid_name?
+
+valid_roll_number?
+
+valid_course_code?
+```
+
+Nobody writes validation again.
+
+Everyone uses
+
+```ruby
+Validation.valid_marks?
+```
+
+---
+
+# main.rb
+
+This is the brain.
+
+It does NOT calculate grades.
+
+It does NOT know how to assign students.
+
+It simply coordinates everything.
+
+Think of it as the receptionist.
+
+---
+
+Flow
+
+```text
+Start
+
+↓
+
+Show Menu
+
+↓
+
+User chooses
+
+↓
+
+Call Student
+
+or
+
+Call Course
+
+or
+
+Call Report
+
+↓
+
+Repeat
+```
+
+---
+
+Example
+
+```text
+========= College Management =========
+
+1 Add Student
+
+2 Delete Student
+
+3 Search Student
+
+4 Add Course
+
+5 Assign Student
+
+6 Reports
+
+7 Exit
+```
+
+---
+
+User presses
+
+```text
+1
+```
+
+main.rb says
+
+```text
+Student Module
+
+↓
+
+add_student()
+```
+
+---
+
+User presses
+
+```text
+4
+```
+
+main.rb says
+
+```text
+Course Module
+
+↓
+
+create_course()
+```
+
+---
+
+User presses
+
+```text
+6
+```
+
+main.rb says
+
+```text
+Report Module
+
+↓
+
+show_reports()
+```
+
+Notice
+
+main.rb never calculates anything.
+
+It only delegates.
+
+---
+
+# Module Dependencies
+
+```text
+Student
+```
+
+depends on
+
+```text
+Validation
+```
+
+---
+
+```text
+Course
+```
+
+depends on
+
+```text
+Student
+
+Validation
+```
+
+---
+
+```text
+Report
+```
+
+depends on
+
+```text
 Student
 
 Course
+```
 
-Data Flow
+---
 
-Student
+```text
+main.rb
+```
 
-↓
+depends on
 
-Course Assignment
+Everything.
 
-↓
+---
 
-Reports
+# Git Workflow
 
-Nobody can finish alone.
+### Developer 1
 
-Git Flow
-main
+```text
+student-feature
+```
 
-|
+Works on
 
-|---- student-branch
+```text
+student.rb
 
-|
+validation.rb
+```
 
-|---- course-branch
+---
 
-|
+### Developer 2
 
-|---- report-branch
+```text
+course-feature
+```
+
+Works on
+
+```text
+course.rb
+```
+
+---
+
+### Developer 3
+
+```text
+report-feature
+```
+
+Works on
+
+```text
+report.rb
+```
+
+---
+
+After everyone finishes
 
 Merge
 
 ↓
 
-Run
+```text
+main
+```
 
-main.rb
-Project Structure
-college-management
+---
 
-│
+# Integration Plan
 
-├── main.rb
+## Day 1
 
-├── student.rb
+* Create repository
+* Create folder structure
+* Decide class names
+* Agree on method names (API)
 
-├── course.rb
+## Day 2–3
 
-├── report.rb
+* Developer 1: Student module
+* Developer 2: Course module
+* Developer 3: Report module
 
-├── utils.rb
+## Day 4
 
-└── README.md
+* Integrate everything into `main.rb`
 
-Modules
+## Day 5
 
-module Validation
+* Test together
+* Fix bugs
+* Improve code
 
-For
+---
 
-marks validation
+## One important rule (this is how real teams work)
 
-attendance validation
+Before anyone starts coding, **freeze the interfaces**.
 
-course validation
+For example, all three of you agree that the `Student` class will provide:
 
-Everyone uses this module.
+```ruby
+student.name
+student.roll_no
+student.grade
+student.display
+```
+
+and the `Course` class will provide:
+
+```ruby
+course.add_student(student)
+course.remove_student(roll_no)
+course.list_students
+```
+
+If everyone follows those agreed method names, each person can work independently and integration becomes much smoother. That's the same principle used in professional software development, where teams agree on APIs before implementing the internals.
